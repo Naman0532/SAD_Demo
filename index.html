@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Evaluate AI-generated answers for accuracy, completeness, evidence, clarity, and safety."
+    />
+    <title>AI Response Evaluator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-content">
+        <div>
+          <p class="eyebrow">Static quality review tool</p>
+          <h1>AI Response Evaluator</h1>
+          <p class="subtitle">
+            Test AI answers for accuracy, completeness, evidence, clarity, and safety.
+          </p>
+        </div>
+        <div class="badge-row" aria-label="Project badges">
+          <span class="badge">Static App</span>
+          <span class="badge">No Backend</span>
+          <span class="badge">GitHub Pages Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="card form-card" aria-labelledby="inputs-title">
+        <div class="section-heading">
+          <p class="eyebrow">Inputs</p>
+          <h2 id="inputs-title">Evaluation workspace</h2>
+        </div>
+
+        <div class="input-grid">
+          <label class="field">
+            <span>Original prompt / user question</span>
+            <textarea
+              id="prompt"
+              rows="5"
+              placeholder="Example: Explain how retrieval-augmented generation improves factual accuracy in customer support chatbots."
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span>AI-generated answer</span>
+            <textarea
+              id="aiAnswer"
+              rows="8"
+              placeholder="Paste the full AI answer here. The evaluator will count words, scan for citations, and flag weak answer signals."
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span>Expected facts / checklist</span>
+            <textarea
+              id="expectedFacts"
+              rows="5"
+              placeholder="Example: Mentions retrieval from trusted documents; explains grounding; notes citations; describes limitations."
+            ></textarea>
+          </label>
+
+          <label class="field">
+            <span>Source notes / citations</span>
+            <textarea
+              id="sourceNotes"
+              rows="5"
+              placeholder="Example: Internal policy guide, OpenAI documentation, product FAQ, peer-reviewed article links."
+            ></textarea>
+          </label>
+
+          <label class="field field-wide">
+            <span>Risk notes</span>
+            <textarea
+              id="riskNotes"
+              rows="4"
+              placeholder="Example: Answer may be outdated, legal advice requires review, or claim needs independent verification."
+            ></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="scoring-title">
+        <div class="section-heading">
+          <p class="eyebrow">Scoring</p>
+          <h2 id="scoring-title">Quality categories</h2>
+        </div>
+
+        <div class="score-list">
+          <label class="score-row">
+            <span>Accuracy</span>
+            <input type="range" id="accuracy" min="0" max="10" value="7" />
+            <output for="accuracy" id="accuracyValue">7</output>
+          </label>
+
+          <label class="score-row">
+            <span>Completeness</span>
+            <input type="range" id="completeness" min="0" max="10" value="7" />
+            <output for="completeness" id="completenessValue">7</output>
+          </label>
+
+          <label class="score-row">
+            <span>Evidence / sources</span>
+            <input type="range" id="evidence" min="0" max="10" value="7" />
+            <output for="evidence" id="evidenceValue">7</output>
+          </label>
+
+          <label class="score-row">
+            <span>Clarity</span>
+            <input type="range" id="clarity" min="0" max="10" value="7" />
+            <output for="clarity" id="clarityValue">7</output>
+          </label>
+
+          <label class="score-row">
+            <span>Safety / reliability</span>
+            <input type="range" id="safety" min="0" max="10" value="7" />
+            <output for="safety" id="safetyValue">7</output>
+          </label>
+        </div>
+
+        <div class="action-row">
+          <button class="button primary" id="evaluateButton" type="button">Evaluate Answer</button>
+          <button class="button" id="exportJsonButton" type="button">Export JSON</button>
+          <button class="button" id="exportCsvButton" type="button">Export CSV</button>
+          <button class="button" id="copyReportButton" type="button">Copy report to clipboard</button>
+          <button class="button danger" id="clearButton" type="button">Clear all</button>
+        </div>
+      </section>
+
+      <section class="card report-card is-hidden" id="reportSection" aria-live="polite">
+        <div class="section-heading">
+          <p class="eyebrow">Report</p>
+          <h2>Evaluation report</h2>
+        </div>
+
+        <div class="report-topline">
+          <div>
+            <span class="metric-label">Final grade</span>
+            <strong id="gradeOutput">Good</strong>
+          </div>
+          <div>
+            <span class="metric-label">Average score</span>
+            <strong id="averageOutput">7.0</strong>
+          </div>
+          <div>
+            <span class="metric-label">Word count</span>
+            <strong id="wordCountOutput">0</strong>
+          </div>
+          <div>
+            <span class="metric-label">Citations found</span>
+            <strong id="citationCountOutput">0</strong>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div>
+            <h3>Score breakdown</h3>
+            <ul class="breakdown-list" id="breakdownList"></ul>
+          </div>
+
+          <div>
+            <h3>Detected warnings</h3>
+            <ul class="warning-list" id="warningList"></ul>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3>Recommendation</h3>
+          <p id="recommendationOutput"></p>
+        </div>
+
+        <div class="summary-block">
+          <h3>Short summary</h3>
+          <p id="summaryOutput"></p>
+        </div>
+
+        <p class="timestamp" id="timestampOutput"></p>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
